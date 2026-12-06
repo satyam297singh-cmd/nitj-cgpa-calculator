@@ -1,1 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NITJ SGPA & CGPA Calculator</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #0284c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      color: var(--primary);
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 650px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 1.5rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border: none;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Rows */
+    .row-header {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 40px;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      padding: 0 0.25rem;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 40px;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      align-items: center;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .remove-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      height: 38px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .remove-btn:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .btn-add {
+      background: #e0f2fe;
+      color: var(--accent);
+    }
+
+    .btn-add:hover {
+      background: #bae6fd;
+    }
+
+    .btn-calc {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-calc:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    /* Result Box */
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      text-align: center;
+      display: none;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-score {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.25rem 0;
+    }
+
+    .result-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 500px) {
+      .row-header, .item-row {
+        grid-template-columns: 1.5fr 0.8fr 0.9fr 36px;
+        gap: 0.35rem;
+      }
+      input, select {
+        padding: 0.5rem 0.35rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>NITJ Grade Calculator</h1>
+    <p>Dr. B. R. Ambedkar National Institute of Technology, Jalandhar</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('sgpa')">SGPA Calculator</button>
+      <button class="tab-btn" onclick="switchTab('cgpa')">CGPA Calculator</button>
+    </div>
+
+    <!-- SGPA SECTION -->
+    <div id="sgpa-tab" class="tab-content active">
+      <div class="row-header">
+        <span>Subject (Optional)</span>
+        <span>Credits</span>
+        <span>Grade</span>
+        <span></span>
+      </div>
+      <div id="sgpa-rows"></div>
+
+      <div class="actions">
+        <button class="btn btn-add" onclick="addSgpaRow()">+ Add Subject</button>
+        <button class="btn btn-reset" onclick="resetSgpa()">Reset</button>
+        <button class="btn btn-calc" onclick="calculateSgpa()">Calculate SGPA</button>
+      </div>
+
+      <div id="sgpa-result" class="result-box">
+        <div class="result-meta">Your Semester Grade Point Average</div>
+        <div class="result-score" id="sgpa-value">0.00</div>
+        <div class="result-meta" id="sgpa-credits">Total Credits: 0</div>
+      </div>
+    </div>
+
+    <!-- CGPA SECTION -->
+    <div id="cgpa-tab" class="tab-content">
+      <div class="row-header">
+        <span>Semester</span>
+        <span>Credits</span>
+        <span>SGPA</span>
+        <span></span>
+      </div>
+      <div id="cgpa-rows"></div>
+
+      <div class="actions">
+        <button class="btn btn-add" onclick="addCgpaRow()">+ Add Semester</button>
+        <button class="btn btn-reset" onclick="resetCgpa()">Reset</button>
+        <button class="btn btn-calc" onclick="calculateCgpa()">Calculate CGPA</button>
+      </div>
+
+      <div id="cgpa-result" class="result-box">
+        <div class="result-meta">Your Cumulative Grade Point Average</div>
+        <div class="result-score" id="cgpa-value">0.00</div>
+        <div class="result-meta" id="cgpa-credits">Total Credits: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built by Satyam Singh • NIT Jalandhar
+  </footer>
+
+  <script>
+    // NITJ 10-Point Grade Scale
+    const gradePoints = {
+      "S": 10,
+      "A": 9,
+      "B": 8,
+      "C": 7,
+      "D": 6,
+      "E": 5,
+      "F": 0
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      if (tab === 'sgpa') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('sgpa-tab').classList.add('active');
+      } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('cgpa-tab').classList.add('active');
+      }
+    }
+
+    // --- SGPA Functions ---
+    function addSgpaRow(subject = "", credit = "", grade = "A") {
+      const container = document.getElementById("sgpa-rows");
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = `
+        <input type="text" placeholder="e.g. Data Structures" value="${subject}" />
+        <input type="number" class="sgpa-credit" placeholder="4" min="0.5" max="10" step="0.5" value="${credit}" />
+        <select class="sgpa-grade">
+          <option value="S" ${grade === 'S' ? 'selected' : ''}>S (10)</option>
+          <option value="A" ${grade === 'A' ? 'selected' : ''}>A (9)</option>
+          <option value="B" ${grade === 'B' ? 'selected' : ''}>B (8)</option>
+          <option value="C" ${grade === 'C' ? 'selected' : ''}>C (7)</option>
+          <option value="D" ${grade === 'D' ? 'selected' : ''}>D (6)</option>
+          <option value="E" ${grade === 'E' ? 'selected' : ''}>E (5)</option>
+          <option value="F" ${grade === 'F' ? 'selected' : ''}>F (0)</option>
+        </select>
+        <button class="remove-btn" onclick="this.parentElement.remove()" title="Remove">×</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function calculateSgpa() {
+      const credits = document.querySelectorAll(".sgpa-credit");
+      const grades = document.querySelectorAll(".sgpa-grade");
+      let totalCredits = 0;
+      let totalPoints = 0;
+
+      for (let i = 0; i < credits.length; i++) {
+        const c = parseFloat(credits[i].value);
+        const g = gradePoints[grades[i].value];
+        if (!isNaN(c) && c > 0) {
+          totalCredits += c;
+          totalPoints += c * g;
+        }
+      }
+
+      const resultBox = document.getElementById("sgpa-result");
+      if (totalCredits === 0) {
+        alert("Please enter valid credits for at least one subject.");
+        return;
+      }
+
+      const sgpa = (totalPoints / totalCredits).toFixed(2);
+      document.getElementById("sgpa-value").textContent = sgpa;
+      document.getElementById("sgpa-credits").textContent = `Total Credits: ${totalCredits}`;
+      resultBox.classList.add("show");
+    }
+
+    function resetSgpa() {
+      document.getElementById("sgpa-rows").innerHTML = "";
+      document.getElementById("sgpa-result").classList.remove("show");
+      for (let i = 0; i < 5; i++) addSgpaRow();
+    }
+
+    // --- CGPA Functions ---
+    function addCgpaRow(semNum = null) {
+      const container = document.getElementById("cgpa-rows");
+      const count = semNum || container.children.length + 1;
+      const row = document.createElement("div");
+      row.className = "item-row";
